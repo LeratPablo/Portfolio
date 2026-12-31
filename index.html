@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!--
+  Les textes français sont écrits ici, dans le HTML.
+  Leur traduction anglaise est dans script.js (objet EN), avec la même clé data-i18n.
+  Nom, email, liens et projets : voir projects.js. Visuels : visuals.js. Compétences : skills.js.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ilian Lucion, alias Lerat Pablo | Gameplay Programmer Unity / C#</title>
+  <meta name="description" content="Portfolio d'Ilian Lucion, alias Lerat Pablo, gameplay programmer Unity / C# : mécaniques, game feel, outils et prototypes jouables.">
+  <meta name="theme-color" content="#FAF9F5">
+  <script>
+    // Applique le thème avant l'affichage, pour éviter un flash clair
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%231B7F5C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="Lerat Pablo"><span id="logo"></span></a>
+      <nav class="nav" aria-label="Navigation principale" data-i18n-aria="nav.label">
+        <a href="#projets" data-i18n="nav.projects">Projets</a>
+        <a href="#competences" data-i18n="nav.skills">Compétences</a>
+        <a href="#ia" data-i18n="nav.ai">IA</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" id="theme" role="switch" aria-checked="false" aria-label="Mode sombre" data-i18n-aria="theme.label">
+        <span class="theme__knob">
+          <svg class="theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg class="theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.500a9 9 0 1 0 11 11z" fill="currentColor"/></svg>
+        </span>
+      </button>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" data-lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <section class="hero container" id="top">
+      <div class="hero__text">
+        <h1 id="hero-title">Gameplay Programmer<br>Unity / C#</h1>
+        <p class="hero__lead" data-i18n="hero.lead">Je suis Ilian Lucion, alias Lerat Pablo. Je programme des mécaniques agréables à jouer, dans un code propre que d'autres peuvent reprendre. Je prototype vite, je teste tôt et je règle le game feel manette en main.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#projets" data-i18n="hero.projects">Voir mes projets</a>
+          <a class="btn btn--outline" data-profile="cv" href="assets/cv.pdf" download="CV-Ilian-Lucion.pdf" data-i18n="hero.cv">Télécharger mon CV</a>
+        </div>
+        <ul class="quick-links">
+          <li><a data-profile="itch" href="https://lerat-pablo.itch.io">Itch.io</a></li>
+          <li><a data-profile="github" href="https://github.com/LeratPablo">GitHub</a></li>
+          <li><a data-profile="linkedin" href="https://www.linkedin.com/in/ilian-lucion">LinkedIn</a></li>
+        </ul>
+      </div>
+
+      <div class="mascot" id="mascot"></div>
+    </section>
+
+    <!-- ===== Projets (cartes générées depuis projects.js) ===== -->
+    <section class="section container" id="projets">
+      <div class="section__head">
+        <h2 data-i18n="projects.title">Projets</h2>
+        <div class="finder" id="finder">
+          <button class="btn btn--outline" type="button" id="finder-toggle" aria-expanded="false" aria-controls="finder-panel">
+            <span data-i18n="finder.open">Filtrer et trier</span>
+            <span class="finder__count" id="finder-count" hidden></span>
+          </button>
+          <div class="finder__panel" id="finder-panel" hidden></div>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status" id="result-status"></p>
+      <!-- Une sous-section par type de projet (voir SECTIONS dans projects.js) -->
+      <div id="projects"></div>
+      <div class="empty" id="empty" hidden>
+        <p data-i18n="projects.empty">Aucun projet ne réunit tous ces filtres.</p>
+        <button class="btn btn--outline" type="button" data-reset data-i18n="finder.reset">Réinitialiser</button>
+      </div>
+      <noscript><p>Active JavaScript pour afficher les projets.</p></noscript>
+    </section>
+
+    <!-- ===== Compétences & services ===== -->
+    <section class="section container" id="competences">
+      <h2 data-i18n="skills.title">Compétences et services</h2>
+      <div class="services">
+        <article class="service service--studio">
+          <h3 data-i18n="skills.studio.title">En studio</h3>
+          <p class="service__type" data-i18n="skills.studio.type">Stage, CDD ou CDI</p>
+          <ul>
+            <li data-i18n="skills.studio.1">Contrôleurs de personnage, caméras, combat, interactions</li>
+            <li data-i18n="skills.studio.2">Systèmes modulaires, réglables par les designers dans l'inspecteur</li>
+            <li data-i18n="skills.studio.3">Intégration, débogage et itération avec l'équipe</li>
+            <li data-i18n="skills.studio.4">Code relu, versionné et documenté</li>
+          </ul>
+        </article>
+        <article class="service service--freelance">
+          <h3 data-i18n="skills.free.title">En freelance</h3>
+          <p class="service__type" data-i18n="skills.free.type">Prestation et prototypage</p>
+          <ul>
+            <li data-i18n="skills.free.1">Prototype jouable pour valider une idée</li>
+            <li data-i18n="skills.free.2">Ajout d'une mécanique à un projet Unity existant</li>
+            <li data-i18n="skills.free.3">Petits outils d'éditeur pour accélérer la production</li>
+            <li data-i18n="skills.free.4">Correction de bugs et refactoring ciblé</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 class="skills__title" data-i18n="skills.tools">Logiciels et technologies</h3>
+      <ul class="skills" id="skills"></ul>
+
+      <dl class="tech">
+        <div>
+          <dt data-i18n="skills.tech.other">Polyvalence</dt>
+          <dd data-i18n="skills.tech.otherText">J'ai aussi réalisé des projets avec Godot, Unreal Engine et Python (Pygame).</dd>
+        </div>
+        <div>
+          <dt data-i18n="skills.soft">En équipe</dt>
+          <dd data-i18n="skills.softText">Communication, travail d'équipe, autonomie. Français, et anglais niveau B2.</dd>
+        </div>
+        <div>
+          <dt data-i18n="skills.tech.not">Hors de mon périmètre</dt>
+          <dd data-i18n="skills.tech.notText">L'art et le son. Je me concentre sur la programmation et je travaille avec ceux dont c'est le métier.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ===== IA ===== -->
+    <section class="section container" id="ia">
+      <div class="ai">
+        <div class="ai__intro">
+          <h2 data-i18n="ai.title">Ma vision et mon usage de l'IA</h2>
+          <p data-i18n="ai.lead">J'utilise l'IA comme un outil de production. Les choix de design et d'architecture restent les miens, et je ne livre que du code que je comprends.</p>
+        </div>
+        <div class="ai__body">
+          <div>
+            <h3 data-i18n="ai.view.title">Ma position</h3>
+            <p data-i18n="ai.view.text">L'IA fait gagner du temps sur les tâches répétitives et les premiers essais. Elle ne sait pas si un saut est agréable : pour ça, il faut jouer, régler et recommencer. Je tiens aussi au travail des artistes et des sound designers, et je préfère collaborer avec eux dès qu'un projet dépasse le prototype.</p>
+          </div>
+          <div>
+            <h3 data-i18n="ai.use.title">Ce que je fais avec l'IA générative</h3>
+            <ul>
+              <li data-i18n="ai.use.1">Code : relecture, refactoring, recherche de bugs</li>
+              <li data-i18n="ai.use.2">Réflexion : comparer plusieurs architectures avant de choisir</li>
+              <li data-i18n="ai.use.3">Prototypage : vérifier plus vite si une idée tient la route</li>
+              <li data-i18n="ai.use.4">Placeholders : visuels temporaires, parce que je ne suis pas artiste</li>
+              <li data-i18n="ai.use.5">Documents : mise en page</li>
+            </ul>
+          </div>
+          <div>
+            <h3 data-i18n="ai.open.title">Deux IA, deux badges</h3>
+            <p data-i18n="ai.open.text">Par transparence, chaque projet concerné affiche le type d'IA utilisé, et sa fiche explique à quoi elle a servi.</p>
+            <dl class="ai-kinds">
+              <div>
+                <dt data-ai-badge="generative"></dt>
+                <dd data-i18n="ai.kind.gen">Elle produit du contenu : code, texte ou images. Par exemple Stable Diffusion pour la jaquette de Blade and Blossom.</dd>
+              </div>
+              <div>
+                <dt data-ai-badge="gameplay"></dt>
+                <dd data-i18n="ai.kind.game">Elle anime le jeu : NavMesh, pathfinding, machines à états. C'est de la programmation, rien n'est généré.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== À propos & contact ===== -->
+    <section class="contact" id="contact">
+      <div class="container contact__inner">
+        <div>
+          <h2 data-i18n="contact.title">À propos et contact</h2>
+          <p data-i18n="contact.bio1">Je suis développeur à La Réunion. Chez Studio Pitaya, j'ai travaillé sur un jeu mobile live service : développement Unity, base de données et communication client-serveur. Côté études, j'ai suivi une licence informatique puis la formation jeu vidéo de l'ILOI.</p>
+          <p data-i18n="contact.bio2">Je cherche un poste de gameplay programmer en studio et je reste ouvert aux missions de prototypage. Un projet, une question, un retour sur un de mes jeux ? Écris-moi.</p>
+        </div>
+        <div class="contact__links">
+          <p class="contact__email" data-profile="email">ilianlucion2003@gmail.com</p>
+          <button class="btn btn--accent" type="button" id="copy-email" data-i18n="contact.copy">Copier l'email</button>
+          <span class="visually-hidden" role="status" id="copy-status"></span>
+          <div class="actions">
+            <a class="btn btn--light" data-profile="linkedin" href="https://www.linkedin.com/in/ilian-lucion">LinkedIn</a>
+            <a class="btn btn--light" data-profile="itch" href="https://lerat-pablo.itch.io">Itch.io</a>
+            <a class="btn btn--light" data-profile="github" href="https://github.com/LeratPablo">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="container">© <span id="year">2026</span> <span data-profile="name">Ilian Lucion</span>, alias <span data-profile="alias">Lerat Pablo</span>. <span data-i18n="footer.rights">Tous droits réservés.</span></p>
+  </footer>
+
+  <!-- ===== Fiche projet (remplie par script.js) ===== -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <button class="modal__close" type="button" id="modal-close" aria-label="Fermer" data-i18n-aria="modal.close">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <!-- Curseur et particules, au-dessus de tout (y compris de la fiche projet) -->
+  <div class="fx" id="fx" popover="manual" aria-hidden="true">
+    <div class="cursor" id="cursor" hidden><span id="cursor-label"></span></div>
+    <div class="cursor-dot" id="cursor-dot" hidden></div>
+  </div>
+
+  <script src="visuals.js"></script>
+  <script src="skills.js"></script>
+  <script src="projects.js"></script>
+  <script src="script.js"></script>
+  <script src="cursor.js"></script>
+</body>
+</html>
