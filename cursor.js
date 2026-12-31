@@ -3,6 +3,7 @@
    Un point suit la souris au pixel près, un rond élastique le suit et se transforme :
      - fond de page      rond, étiré par la vitesse
      - cartouche         grand disque avec le mot « Voir »
+     - page du CV        disque « + » ou « − »
      - bouton, lien      épouse la forme de l'élément
      - texte             barre fine, comme pour une sélection
      - titre, mascotte   grand anneau
@@ -32,6 +33,7 @@
   const SHAPES = [
     { on: ".btn, .chip, .lang button, .theme, .nav a, .brand, .quick-links a, .cart__links a, .modal__close, .link-button", mode: "wrap" },
     { on: ".cart", mode: "view", size: 78 },
+    { on: ".cv__page", mode: "view", size: 52, label: () => (isCVZoomed() ? "−" : "+") },
     { on: ".skill", mode: "tint", size: 64 },
     { on: ".letter, h1, #mascot", mode: "ring", size: 84 },
     { on: "p, li, dd, dt, h2, h3", mode: "text" },
@@ -54,7 +56,7 @@
     const zone = ZONES.find(([selector]) => target.closest(selector));
     const color = (mode === "tint" && getComputedStyle(element).getPropertyValue("--c").trim()) || zone?.[1] || "#F26419";
     blob.style.setProperty("--cursor", color);
-    if (!flashing) label.textContent = mode === "view" ? ui().view : "";
+    if (!flashing) label.textContent = shape?.label?.() ?? (mode === "view" ? ui().view : "");
     if (mode !== "wrap") {
       const [w, h] = mode === "text" ? [3, 28] : [shape?.size ?? 24, shape?.size ?? 24];
       body.w.target = w;
@@ -160,8 +162,10 @@
   };
   document.addEventListener("scroll", recheck, { passive: true, capture: true });
   document.addEventListener("click", () => setTimeout(recheck, 60));
-  $("#modal").addEventListener("close", recheck);
-  $("#modal").addEventListener("animationend", recheck);
+  $$(".modal").forEach((modal) => {
+    modal.addEventListener("close", recheck);
+    modal.addEventListener("animationend", recheck);
+  });
 
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") return;

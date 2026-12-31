@@ -322,6 +322,19 @@ h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
 .modal .ai-note p { color: var(--text); }
 body:has(.modal[open]) { overflow: hidden; }
 
+/* Visionneuse du CV : barre fixe, page défilante en dessous */
+.cv { width: min(100% - 2rem, 900px); height: 94dvh; max-height: none; overflow: hidden; }
+.cv[open] { display: flex; flex-direction: column; }
+.cv__bar { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem 1rem; border-bottom: 1px solid var(--border); }
+.cv__bar h2 { margin: 0 auto 0 0; font-size: 1.35rem; }
+.cv__bar .modal__close { position: static; flex: none; width: 48px; height: 48px; margin: 0; }
+#cv-zoom[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.cv__pages { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 1rem; background: var(--bg); }
+.cv__pages:focus-visible { outline-offset: -3px; }
+.cv__page { width: 100%; max-width: none; height: auto; cursor: zoom-in; box-shadow: var(--shadow); }
+.cv__page + .cv__page { margin-top: 1rem; }
+.is-zoomed .cv__page { width: 190%; cursor: zoom-out; }
+
 /* ==========================================================================
    11. Responsive et préférences
    ========================================================================== */
@@ -343,6 +356,12 @@ body:has(.modal[open]) { overflow: hidden; }
   html { scroll-padding-top: 1rem; }
   .site-header { position: static; }
   .brand img { height: 46px; }
+  .cv { width: 100%; max-width: none; height: 100dvh; margin: 0; border-radius: 0; }
+  .cv__bar { gap: .4rem; padding-inline: .75rem; }
+  .cv__bar h2 { font-size: 1.1rem; }
+  .cv__bar .btn { padding-inline: .7rem; font-size: .95rem; }
+  .cv__pages { padding: .5rem; }
+  .is-zoomed .cv__page { width: 250%; }
   .slot--logo { padding: 0 .4rem; font-size: 1rem; }
   .site-header__inner { flex-wrap: wrap; gap: .5rem; padding-top: .75rem; }
   .nav { order: 3; width: 100%; justify-content: space-between; margin-inline: -.4rem; }

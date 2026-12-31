@@ -7,7 +7,9 @@ const PROFILE = {
   name: "Ilian Lucion",
   alias: "Lerat Pablo",
   email: "ilianlucion2003@gmail.com",
-  cv: "assets/cv.pdf",
+  cv: "assets/cv.pdf",                    // fichier proposé au téléchargement
+  cvPages: ["assets/cv-page-1.webp"],     // image de chaque page, affichée dans la visionneuse :
+                                          // à réexporter quand tu changes le PDF
   itch: "https://lerat-pablo.itch.io",
   github: "https://github.com/LeratPablo",
   linkedin: "https://www.linkedin.com/in/ilian-lucion",

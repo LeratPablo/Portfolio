@@ -19,7 +19,7 @@ const EN = {
 
   "hero.lead": "I'm Ilian Lucion, also known as Lerat Pablo. I program mechanics that feel good to play, in clean code that others can pick up. I prototype fast, test early and tune game feel with a controller in hand.",
   "hero.projects": "See my projects",
-  "hero.cv": "Download my resume",
+  "hero.cv": "View my resume",
 
   "theme.label": "Dark mode",
 
@@ -70,6 +70,9 @@ const EN = {
   "contact.copy": "Copy email",
   "footer.rights": "All rights reserved.",
   "modal.close": "Close",
+  "cv.title": "My resume",
+  "cv.zoom": "Zoom",
+  "cv.download": "Download",
 };
 
 const UI = {
@@ -83,6 +86,8 @@ const UI = {
     groups: { sort: "Trier par", ai: "Utilisation de l'IA", setting: "Cadre", tag: "Technos et genres" },
     sorts: { pick: "Ma sélection", recent: "Plus récents", old: "Plus anciens", az: "De A à Z" },
     settings: { team: "En équipe", jam: "Game jam" },
+    cvAlt: (n) => `CV d'Ilian Lucion, page ${n}. Le PDF téléchargeable contient le texte.`,
+    cvMissing: "L'aperçu ne charge pas. Télécharge le PDF pour lire le CV.",
     slots: { mascot: "Mascotte", cover: "Jaquette" },
     copied: "Copié !", copyFailed: "Copie bloquée : sélectionne l'adresse",
   },
@@ -96,6 +101,8 @@ const UI = {
     groups: { sort: "Sort by", ai: "Use of AI", setting: "Setting", tag: "Tech and genres" },
     sorts: { pick: "My selection", recent: "Newest", old: "Oldest", az: "A to Z" },
     settings: { team: "Team projects", jam: "Game jam" },
+    cvAlt: (n) => `Ilian Lucion's resume, page ${n}. The downloadable PDF contains the text.`,
+    cvMissing: "The preview won't load. Download the PDF to read the resume.",
     slots: { mascot: "Mascot", cover: "Cover art" },
     copied: "Copied!", copyFailed: "Copy blocked: select the address",
   },
@@ -349,6 +356,34 @@ function openProject(id) {
   $("#modal").scrollTop = 0;
 }
 
+/* --- Visionneuse du CV --- */
+function openCV() {
+  $("#cv-pages").innerHTML = PROFILE.cvPages
+    .map((src, i) => `<img class="cv__page" src="${esc(src)}" alt="${esc(ui().cvAlt(i + 1))}">`).join("");
+  $$(".cv__page").forEach((img) => img.addEventListener("error", () => {
+    const message = document.createElement("p");
+    message.textContent = ui().cvMissing;
+    img.replaceWith(message);
+  }));
+  zoomCV(false);
+  $("#cv").showModal();
+  raiseFx();
+  $("#cv-pages").scrollTo(0, 0);
+}
+
+/** Zoome en gardant sous la souris (ou au centre) le point visé. */
+function zoomCV(zoomed, clientX, clientY) {
+  const pages = $("#cv-pages");
+  const box = pages.getBoundingClientRect();
+  const x = clientX === undefined ? box.width / 2 : clientX - box.left;
+  const y = clientY === undefined ? box.height / 2 : clientY - box.top;
+  const relX = (pages.scrollLeft + x) / pages.scrollWidth, relY = (pages.scrollTop + y) / pages.scrollHeight;
+  pages.classList.toggle("is-zoomed", zoomed);
+  $("#cv-zoom").setAttribute("aria-pressed", zoomed);
+  pages.scrollTo(relX * pages.scrollWidth - x, relY * pages.scrollHeight - y);
+}
+const isCVZoomed = () => $("#cv-pages").classList.contains("is-zoomed");
+
 /* ==========================================================================
    6. Copie de l'email
    ========================================================================== */
@@ -553,8 +588,20 @@ $("#projets").addEventListener("click", (e) => {
   if (expand && !state.expanded.has(expand)) $(`#shelf-${expand}`).scrollIntoView();
 });
 
-$("#modal-close").addEventListener("click", () => $("#modal").close());
-$("#modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // clic hors de la fiche
+$$(".modal").forEach((modal) => {
+  modal.querySelector(".modal__close").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); }); // clic hors de la fenêtre
+});
+
+$("#cv-open").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return; // nouvel onglet : on laisse faire le navigateur
+  e.preventDefault();
+  openCV();
+});
+$("#cv-zoom").addEventListener("click", () => zoomCV(!isCVZoomed()));
+$("#cv-pages").addEventListener("click", (e) => {
+  if (e.target.matches(".cv__page")) zoomCV(!isCVZoomed(), e.clientX, e.clientY);
+});
 
 $("#copy-email").addEventListener("click", copyEmail);
 

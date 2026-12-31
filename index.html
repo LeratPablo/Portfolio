@@ -60,7 +60,8 @@
         <p class="hero__lead" data-i18n="hero.lead">Je suis Ilian Lucion, alias Lerat Pablo. Je programme des mécaniques agréables à jouer, dans un code propre que d'autres peuvent reprendre. Je prototype vite, je teste tôt et je règle le game feel manette en main.</p>
         <div class="actions">
           <a class="btn btn--primary" href="#projets" data-i18n="hero.projects">Voir mes projets</a>
-          <a class="btn btn--outline" data-profile="cv" href="assets/cv.pdf" download="CV-Ilian-Lucion.pdf" data-i18n="hero.cv">Télécharger mon CV</a>
+          <!-- Sans JavaScript, le lien ouvre simplement le PDF -->
+          <a class="btn btn--outline" id="cv-open" data-profile="cv" href="assets/cv.pdf" aria-haspopup="dialog" data-i18n="hero.cv">Voir mon CV</a>
         </div>
         <ul class="quick-links">
           <li><a data-profile="itch" href="https://lerat-pablo.itch.io">Itch.io</a></li>
@@ -211,6 +212,19 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
     </button>
     <div id="modal-content"></div>
+  </dialog>
+
+  <!-- ===== Visionneuse du CV ===== -->
+  <dialog class="modal cv" id="cv" aria-labelledby="cv-title">
+    <div class="cv__bar">
+      <h2 id="cv-title" data-i18n="cv.title">Mon CV</h2>
+      <button class="btn btn--outline" type="button" id="cv-zoom" aria-pressed="false" data-i18n="cv.zoom">Zoom</button>
+      <a class="btn btn--primary" data-profile="cv" href="assets/cv.pdf" download="CV-Ilian-Lucion.pdf" data-i18n="cv.download">Télécharger</a>
+      <button class="modal__close" type="button" id="cv-close" aria-label="Fermer" data-i18n-aria="modal.close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="cv__pages" id="cv-pages" tabindex="0" role="region" aria-labelledby="cv-title"></div>
   </dialog>
 
   <!-- Curseur et particules, au-dessus de tout (y compris de la fiche projet) -->
