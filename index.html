@@ -55,22 +55,18 @@
   <main id="main">
     <!-- ===== Hero ===== -->
     <section class="hero container" id="top">
-      <div class="hero__text">
-        <h1 id="hero-title">Gameplay Programmer<br>Unity / C#</h1>
-        <p class="hero__lead" data-i18n="hero.lead">Je suis Ilian Lucion, alias Lerat Pablo. Je programme des mécaniques agréables à jouer, dans un code propre que d'autres peuvent reprendre. Je prototype vite, je teste tôt et je règle le game feel manette en main.</p>
-        <div class="actions">
-          <a class="btn btn--primary" href="#projets" data-i18n="hero.projects">Voir mes projets</a>
-          <!-- Sans JavaScript, le lien ouvre simplement le PDF -->
-          <a class="btn btn--outline" id="cv-open" data-profile="cv" href="assets/cv.pdf" aria-haspopup="dialog" data-i18n="hero.cv">Voir mon CV</a>
-        </div>
-        <ul class="quick-links">
-          <li><a data-profile="itch" href="https://lerat-pablo.itch.io">Itch.io</a></li>
-          <li><a data-profile="github" href="https://github.com/LeratPablo">GitHub</a></li>
-          <li><a data-profile="linkedin" href="https://www.linkedin.com/in/ilian-lucion">LinkedIn</a></li>
-        </ul>
+      <h1 id="hero-title">Gameplay Programmer<br>Unity / C#</h1>
+      <p class="hero__lead" data-i18n="hero.lead">Je suis Ilian Lucion, alias Lerat Pablo. Je programme des mécaniques agréables à jouer, dans un code propre que d'autres peuvent reprendre. Je prototype vite, je teste tôt et je règle le game feel manette en main.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#projets" data-i18n="hero.projects">Voir mes projets</a>
+        <!-- Sans JavaScript, le lien ouvre simplement le PDF -->
+        <a class="btn btn--outline" id="cv-open" data-profile="cv" href="assets/cv.pdf" aria-haspopup="dialog" data-i18n="hero.cv">Voir mon CV</a>
       </div>
-
-      <div class="mascot" id="mascot"></div>
+      <ul class="quick-links">
+        <li><a data-profile="itch" href="https://lerat-pablo.itch.io">Itch.io</a></li>
+        <li><a data-profile="github" href="https://github.com/LeratPablo">GitHub</a></li>
+        <li><a data-profile="linkedin" href="https://www.linkedin.com/in/ilian-lucion">LinkedIn</a></li>
+      </ul>
     </section>
 
     <!-- ===== Projets (cartes générées depuis projects.js) ===== -->
@@ -147,13 +143,14 @@
           <h2 data-i18n="ai.title">Ma vision et mon usage de l'IA</h2>
           <p data-i18n="ai.lead">J'utilise l'IA comme un outil de production. Les choix de design et d'architecture restent les miens, et je ne livre que du code que je comprends.</p>
         </div>
+        <!-- Volets repliés sur mobile, toujours ouverts ailleurs (voir script.js) -->
         <div class="ai__body">
-          <div>
-            <h3 data-i18n="ai.view.title">Ma position</h3>
+          <details class="fold" open>
+            <summary><h3 data-i18n="ai.view.title">Ma position</h3></summary>
             <p data-i18n="ai.view.text">L'IA fait gagner du temps sur les tâches répétitives et les premiers essais. Elle ne sait pas si un saut est agréable : pour ça, il faut jouer, régler et recommencer. Je tiens aussi au travail des artistes et des sound designers, et je préfère collaborer avec eux dès qu'un projet dépasse le prototype.</p>
-          </div>
-          <div>
-            <h3 data-i18n="ai.use.title">Ce que je fais avec l'IA générative</h3>
+          </details>
+          <details class="fold" open>
+            <summary><h3 data-i18n="ai.use.title">Ce que je fais avec l'IA générative</h3></summary>
             <ul>
               <li data-i18n="ai.use.1">Code : relecture, refactoring, recherche de bugs</li>
               <li data-i18n="ai.use.2">Réflexion : comparer plusieurs architectures avant de choisir</li>
@@ -161,9 +158,9 @@
               <li data-i18n="ai.use.4">Placeholders : visuels temporaires, parce que je ne suis pas artiste</li>
               <li data-i18n="ai.use.5">Documents : mise en page</li>
             </ul>
-          </div>
-          <div>
-            <h3 data-i18n="ai.open.title">Deux IA, deux badges</h3>
+          </details>
+          <details class="fold" open>
+            <summary><h3 data-i18n="ai.open.title">Deux IA, deux badges</h3></summary>
             <p data-i18n="ai.open.text">Par transparence, chaque projet concerné affiche le type d'IA utilisé, et sa fiche explique à quoi elle a servi.</p>
             <dl class="ai-kinds">
               <div>
@@ -175,7 +172,7 @@
                 <dd data-i18n="ai.kind.game">Elle anime le jeu : NavMesh, pathfinding, machines à états. C'est de la programmation, rien n'est généré.</dd>
               </div>
             </dl>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -205,6 +202,11 @@
   <footer class="site-footer">
     <p class="container">© <span id="year">2026</span> <span data-profile="name">Ilian Lucion</span>, alias <span data-profile="alias">Lerat Pablo</span>. <span data-i18n="footer.rights">Tous droits réservés.</span></p>
   </footer>
+
+  <!-- Visible une fois l'accueil passé (voir script.js) -->
+  <button class="btn btn--accent to-top" type="button" id="to-top" aria-label="Retour en haut de page" data-i18n-aria="footer.top">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
 
   <!-- ===== Fiche projet (remplie par script.js) ===== -->
   <dialog class="modal" id="modal" aria-labelledby="modal-title">

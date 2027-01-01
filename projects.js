@@ -29,12 +29,12 @@ const SECTIONS = [
    L'ordre du tableau est celui du tri « Ma sélection ».
 
    id          identifiant unique, sans espace
+   accent      couleur de la carte, tirée de la cover : assez foncée pour un texte blanc
+               (facultatif, vert du site par défaut)
    type        section : "game", "tool", "system", "app" ou "software"
    title       titre du projet
    recency     rang de publication pour le tri par date : plus grand = plus récent
-   color       couleur de la cartouche, ex. "#1B7F5C" (facultatif, sinon automatique)
-   (les jaquettes ne s'affichent que si `covers` vaut true dans visuals.js)
-   image       vignette : URL ou fichier ("assets/mon-jeu.gif")
+   image       cover de la carte (315 × 250) : URL ou fichier ("assets/mon-jeu.gif")
    imageLarge  image de la fiche (facultatif, sinon `image`)
    focus       zone à garder visible au recadrage, ex. "50% 20%" (facultatif)
    setting     "team" et/ou "jam" (utilisés par le filtre)
@@ -53,12 +53,13 @@ const IMG = "https://img.itch.zone/";
 const PROJECTS = [
   {
     id: "dokimes",
+    accent: "#0B5D47",
     type: "game",
     title: "DOKIMES",
     recency: 14,
     image: IMG + "aW1nLzI3ODIxMzY0LnBuZw==/315x250%23c/hve3Jz.png",
     imageLarge: IMG + "aW1nLzI3ODIxMzY0LnBuZw==/original/9S58Q0.png",
-    focus: "50% 30%",
+    focus: "88% 30%",
     setting: ["team"],
     tags: ["Unity", "2.5D", "Platformer", "FSM", "Boss"],
     ai: [{
@@ -90,6 +91,7 @@ const PROJECTS = [
   },
   {
     id: "onepout",
+    accent: "#7A4416",
     type: "game",
     title: "Onepout",
     recency: 15,
@@ -117,6 +119,7 @@ const PROJECTS = [
   },
   {
     id: "zacouiks7",
+    accent: "#6A4374",
     type: "game",
     title: "Zacouiks7",
     recency: 13,
@@ -150,6 +153,7 @@ const PROJECTS = [
   },
   {
     id: "tower-defense",
+    accent: "#46611F",
     type: "game",
     title: "Tower Defense",
     recency: 12,
@@ -176,6 +180,7 @@ const PROJECTS = [
   },
   {
     id: "noknauk",
+    accent: "#B4232F",
     type: "game",
     title: "NokNauk",
     recency: 11,
@@ -205,6 +210,7 @@ const PROJECTS = [
   },
   {
     id: "citadel-of-light",
+    accent: "#2F3455",
     type: "game",
     title: "Citadel of Light",
     recency: 8,
@@ -235,6 +241,7 @@ const PROJECTS = [
   },
   {
     id: "blade-and-blossom",
+    accent: "#2F4FA0",
     type: "game",
     title: "Blade and Blossom",
     recency: 7,
@@ -268,6 +275,7 @@ const PROJECTS = [
   },
   {
     id: "christmas-baubles-beat",
+    accent: "#8A2D1C",
     type: "game",
     title: "Christmas Baubles Beat",
     recency: 6,
@@ -291,6 +299,7 @@ const PROJECTS = [
   },
   {
     id: "glof",
+    accent: "#1C5AA6",
     type: "game",
     title: "GLOF",
     recency: 3,
@@ -314,6 +323,7 @@ const PROJECTS = [
   },
   {
     id: "zoizo",
+    accent: "#0E6E78",
     type: "game",
     title: "ZOIZO",
     recency: 10,
@@ -338,6 +348,7 @@ const PROJECTS = [
   },
   {
     id: "trap-trucs",
+    accent: "#2A4D73",
     type: "game",
     title: "Trap Trucs",
     recency: 9,
@@ -362,6 +373,7 @@ const PROJECTS = [
   },
   {
     id: "proleg",
+    accent: "#00709A",
     type: "game",
     title: "PROLEG",
     recency: 5,
@@ -384,6 +396,7 @@ const PROJECTS = [
   },
   {
     id: "bell-of-the-hess",
+    accent: "#7A4A5E",
     type: "game",
     title: "Bell of the Hess",
     recency: 2,
@@ -407,6 +420,7 @@ const PROJECTS = [
   },
   {
     id: "fighting-game",
+    accent: "#8A5410",
     type: "game",
     title: "Fighting Game",
     recency: 4,
@@ -430,6 +444,7 @@ const PROJECTS = [
   },
   {
     id: "othello",
+    accent: "#175048",
     type: "game",
     title: "Othello",
     recency: 1,

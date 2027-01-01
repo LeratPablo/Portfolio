@@ -11,7 +11,7 @@ Site statique hébergé sur GitHub Pages. HTML, CSS et JavaScript vanilla, bilin
 - `index.html` : structure et textes français.
 - `projects.js` : profil, sections et projets. Champs documentés en tête de fichier.
 - `skills.js` : compétences et icônes.
-- `visuals.js` : logo, mascotte, cartouche. `null` ou `false` = emplacement provisoire.
+- `visuals.js` : logo et affichage des icônes de compétences.
 - `script.js` : traductions, rendu, filtres, fiche projet, CV, thème, animations.
 - `cursor.js` : curseur animé, facultatif. Utilise `$` et `motionOK` de `script.js`.
 - `style.css` : variables de couleur en tête, puis sections numérotées.

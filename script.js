@@ -69,6 +69,7 @@ const EN = {
   "contact.bio2": "I'm looking for a gameplay programmer role in a studio, and I'm open to prototyping contracts. Got a project, a question or feedback on one of my games? Write to me.",
   "contact.copy": "Copy email",
   "footer.rights": "All rights reserved.",
+  "footer.top": "Back to top",
   "modal.close": "Close",
   "cv.title": "My resume",
   "cv.zoom": "Zoom",
@@ -88,7 +89,6 @@ const UI = {
     settings: { team: "En équipe", jam: "Game jam" },
     cvAlt: (n) => `CV d'Ilian Lucion, page ${n}. Le PDF téléchargeable contient le texte.`,
     cvMissing: "L'aperçu ne charge pas. Télécharge le PDF pour lire le CV.",
-    slots: { mascot: "Mascotte", cover: "Jaquette" },
     copied: "Copié !", copyFailed: "Copie bloquée : sélectionne l'adresse",
   },
   en: {
@@ -103,7 +103,6 @@ const UI = {
     settings: { team: "Team projects", jam: "Game jam" },
     cvAlt: (n) => `Ilian Lucion's resume, page ${n}. The downloadable PDF contains the text.`,
     cvMissing: "The preview won't load. Download the PDF to read the resume.",
-    slots: { mascot: "Mascot", cover: "Cover art" },
     copied: "Copied!", copyFailed: "Copy blocked: select the address",
   },
 };
@@ -123,7 +122,7 @@ const storage = {
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* ignoré */ } },
 };
 
-const PREVIEW_COUNT = 6; // cartouches visibles par section avant « Afficher les N projets »
+const PREVIEW_COUNT = 5; // projets visibles par section avant « Afficher les N projets »
 const state = {
   lang: "fr",
   sort: "pick",
@@ -154,7 +153,6 @@ function setLanguage(lang) {
 
   document.documentElement.lang = lang;
   document.title = `${PROFILE.name}, alias ${PROFILE.alias} | ${ui().title}`;
-  renderVisuals();
   renderFinder();
   renderProjects();
 }
@@ -181,28 +179,18 @@ function applyProfile() {
    ========================================================================== */
 const badgeHTML = (type) => `<span class="badge-ai badge-ai--${type}">${ui().aiType[type]}</span>`;
 
-/** Logo et mascotte : le fichier indiqué dans visuals.js, sinon un emplacement provisoire. */
-function renderVisuals() {
-  $("#logo").innerHTML = VISUALS.logo
-    ? `<img src="${esc(VISUALS.logo)}" alt="">`
-    : `<span class="slot slot--logo">${esc(PROFILE.alias)}</span>`;
-  $("#mascot").innerHTML = VISUALS.mascot
-    ? `<img src="${esc(VISUALS.mascot)}" alt="" draggable="false">`
-    : `<span class="slot slot--mascot" aria-hidden="true"><b>${ui().slots.mascot}</b>700 × 1100</span>`;
-  if (VISUALS.cartridge) {
-    // URL absolue : une variable CSS serait sinon résolue depuis style.css
-    document.documentElement.style.setProperty("--cartridge", `url("${new URL(VISUALS.cartridge, document.baseURI)}")`);
-    document.documentElement.classList.add("has-cartridge");
-  }
+/** Logo : le fichier indiqué dans visuals.js, sinon le nom en texte. */
+function renderLogo() {
+  $("#logo").innerHTML = VISUALS.logo ? `<img src="${esc(VISUALS.logo)}" alt="">` : esc(PROFILE.alias);
 }
 
-/** Jaquette du projet, posée sur un emplacement provisoire visible si elle manque ou ne charge pas. */
-function coverHTML(project, { large = false, lazy = true } = {}) {
-  const src = VISUALS.covers && ((large && project.imageLarge) || project.image);
+/** Cover Itch.io. Dans la fiche, la vignette déjà chargée reste dessous en attendant la grande image. */
+function coverHTML(project, { large = false } = {}) {
+  const sources = [project.image, large && project.imageLarge].filter(Boolean);
   const focus = project.focus ? ` style="object-position:${esc(project.focus)}"` : "";
-  return `<div class="cover" style="${shellStyle(project)}"><span class="slot" aria-hidden="true"><b>${ui().slots.cover}</b>1920 × 1080</span>${src ? `<img src="${esc(src)}" alt=""${focus}${lazy ? ' loading="lazy"' : ""}>` : ""}</div>`;
+  return `<div class="cover">${sources.map((src) => `<img src="${esc(src)}" alt=""${focus}${large ? "" : ' loading="lazy"'}>`).join("")}</div>`;
 }
-// L'événement "error" ne remonte pas : on l'écoute en phase de capture
+// Une image absente laisse un rectangle uni. L'événement "error" ne remonte pas : on l'écoute en phase de capture
 document.addEventListener("error", (e) => { if (e.target.matches?.(".cover img")) e.target.remove(); }, true);
 
 const tagsHTML = (project) => `<ul class="tags">${project.tags.map((tag) => `<li class="tag">${esc(tag)}</li>`).join("")}</ul>`;
@@ -267,37 +255,22 @@ function toggleFinder(open) {
   $("#finder-toggle").setAttribute("aria-expanded", open);
 }
 
-/* --- Cartouches --- */
-/** Couleurs [fond, bordure, texte], attribuées à tour de rôle. */
-const SHELLS = [
-  ["#1B7F5C", "#115540", "#FFFFFF"],
-  ["#F26419", "#A93F08", "#1E2421"],
-  ["#F6AE2D", "#B0740C", "#1E2421"],
-  ["#4A5852", "#2C3632", "#FFFFFF"],
-];
+/* --- Cartes --- */
+/** La carte vedette occupe deux colonnes, sauf sur mobile (seuil de style.css) : elle charge alors la grande cover. */
+const wideScreen = matchMedia("(min-width: 681px)");
 
-function shellStyle(project) {
-  const [face, edge, text] = project.color
-    ? [project.color, `color-mix(in srgb, ${project.color}, #000 35%)`, "#FFFFFF"]
-    : SHELLS[PROJECTS.indexOf(project) % SHELLS.length];
-  return `--shell:${esc(face)};--edge:${esc(edge)};--on-shell:${text}`;
-}
-
-const cartridgeHTML = (project, i) => `
-  <article class="cart" style="${shellStyle(project)};--i:${i}">
-    <div class="cart__shell">
-      <div class="cart__label">
-        ${coverHTML(project)}
-        ${project.ai.length ? `<div class="cart__badges">${project.ai.map((use) => badgeHTML(use.type)).join("")}</div>` : ""}
-        <div class="cart__body">
-          <h4><button class="cart__open" type="button" aria-haspopup="dialog" data-project="${esc(project.id)}">${esc(project.title)}</button></h4>
-          <p>${esc(project.tagline[state.lang])}</p>
-          ${tagsHTML(project)}
-          <div class="cart__links">
-            <span aria-hidden="true">${ui().details}</span>
-            ${project.itch ? `<a href="${esc(project.itch)}" target="_blank" rel="noopener" aria-label="${ui().itch} : ${esc(project.title)}">${ui().itch}</a>` : ""}
-          </div>
-        </div>
+const cardHTML = (project, i, featured = false) => `
+  <article class="card${featured ? " card--featured" : ""}" style="--i:${i}${project.accent ? `;--accent:${esc(project.accent)}` : ""}">
+    ${coverHTML(project, { large: featured && wideScreen.matches })}
+    ${project.ai.length ? `<div class="card__badges">${project.ai.map((use) => badgeHTML(use.type)).join("")}</div>` : ""}
+    <div class="card__body">
+      <h4><button class="card__open" type="button" aria-haspopup="dialog" data-project="${esc(project.id)}">${esc(project.title)}</button></h4>
+      <p>${esc(project.tagline[state.lang])}</p>
+      ${featured ? `<p class="card__context">${esc(project.context[state.lang])}</p>` : ""}
+      ${tagsHTML(project)}
+      <div class="card__links">
+        <span aria-hidden="true">${ui().details}</span>
+        ${project.itch ? `<a href="${esc(project.itch)}" target="_blank" rel="noopener" aria-label="${ui().itch} : ${esc(project.title)}">${ui().itch}</a>` : ""}
       </div>
     </div>
   </article>`;
@@ -310,10 +283,12 @@ function renderProjects() {
     if (!list.length) return ""; // section vide : rien à afficher
     const long = !state.filters.size && list.length > PREVIEW_COUNT;
     const open = state.expanded.has(section.type);
+    // Vedette : le premier projet de « Ma sélection », si la section est assez fournie
+    const hasFeatured = long && state.sort === "pick";
     return `
       <section class="shelf" id="shelf-${section.type}">
         <h3 class="shelf__title">${esc(section[state.lang])} <span>${list.length}</span></h3>
-        <div class="projects">${(long && !open ? list.slice(0, PREVIEW_COUNT) : list).map(cartridgeHTML).join("")}</div>
+        <div class="projects">${(long && !open ? list.slice(0, PREVIEW_COUNT) : list).map((project, i) => cardHTML(project, i, hasFeatured && i === 0)).join("")}</div>
         ${long ? `<button class="btn btn--outline show-all" type="button" data-expand="${section.type}">${open ? ui().showLess : ui().showAll(list.length)}</button>` : ""}
       </section>`;
   }).join("");
@@ -339,7 +314,7 @@ function openProject(id) {
   const lang = state.lang;
 
   $("#modal-content").innerHTML = `
-    ${coverHTML(project, { large: true, lazy: false })}
+    ${coverHTML(project, { large: true })}
     <div class="modal__body">
       <div><h2 id="modal-title">${esc(project.title)}</h2>${tagsHTML(project)}${project.noGenAI ? `<p class="no-gen">${t.noGenAI}</p>` : ""}</div>
       ${project.ai.map((use) => `<div class="ai-note ai-note--${use.type}">${badgeHTML(use.type)}<p>${esc(use.note[lang])}</p></div>`).join("")}
@@ -450,17 +425,63 @@ function raiseFx() {
   fx.showPopover();
 }
 
-/** La cartouche s'enfonce comme dans une console, puis la fiche s'ouvre. */
-async function insertCartridge(button) {
-  const cart = button.closest(".cart");
-  if (motionOK()) {
-    await cart.animate(
-      [{ translate: "0 0" }, { translate: "0 -10px", offset: 0.35, easing: "cubic-bezier(.6,0,.9,.4)" }, { translate: "0 20px" }],
-      { duration: 210 },
-    ).finished.catch(() => {});
-    cart.animate([{ translate: "0 20px" }, { translate: "0 0" }], { duration: 500, easing: "cubic-bezier(.2,1.6,.4,1)" });
-  }
+let openedCard = null; // carte d'où vient la fiche, cachée tant que la fiche est ouverte
+let closing = false;
+
+/** Position, taille et découpe qui superposent la fiche à sa carte. */
+function cardFrame(card) {
+  const modal = $("#modal"), box = card.getBoundingClientRect();
+  const scale = box.width / modal.offsetWidth; // même échelle en x et y : rien n'est déformé
+  const hidden = Math.max(0, modal.offsetHeight - box.height / scale); // bas de la fiche qui dépasse de la carte
+  return {
+    transform: `translate(${box.left - modal.offsetLeft}px, ${box.top - modal.offsetTop}px) scale(${scale})`,
+    clipPath: `inset(0 0 ${hidden}px 0 round 6px)`,
+  };
+}
+
+/** La fiche part de la place de la carte, puis grandit. */
+function openFromCard(button) {
+  openedCard = button.closest(".card");
   openProject(button.dataset.project);
+  const frame = cardFrame(openedCard);
+  openedCard.style.visibility = "hidden";
+  if (!motionOK()) return;
+
+  const modal = $("#modal");
+  // Une seule étape décrite : le navigateur complète avec l'état normal de la fiche
+  modal.animate([{ ...frame, offset: 0 }], { duration: 480, easing: "cubic-bezier(.2,.9,.25,1)" });
+  [...modal.querySelector(".modal__body").children].forEach((block, i) => block.animate(
+    [{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }],
+    { duration: 320, delay: 160 + i * 50, easing: "ease-out", fill: "backwards" },
+  ));
+}
+
+/** Trajet inverse : la fiche rétrécit vers sa carte, puis s'efface devant elle. */
+async function closeToCard() {
+  const modal = $("#modal");
+  if (closing) return;
+  if (!motionOK() || !openedCard) { modal.close(); return; }
+
+  closing = true;
+  modal.classList.add("is-closing");
+  const timing = { duration: 380, easing: "cubic-bezier(.3,0,.15,1)", fill: "forwards" };
+  openedCard.style.visibility = "";
+  const animations = [
+    modal.animate([{ opacity: 1, offset: 0.93 }, { ...cardFrame(openedCard), opacity: 0, offset: 1 }], timing),
+    modal.animate([{ opacity: 0, offset: 1 }], { ...timing, pseudoElement: "::backdrop" }),
+    openedCard.animate([{ opacity: 0 }, { opacity: 0, offset: 0.86 }, { opacity: 1, offset: 0.93 }, { opacity: 1 }], timing),
+  ];
+  await Promise.allSettled(animations.map((animation) => animation.finished));
+  modal.close();
+  animations.forEach((animation) => animation.cancel());
+}
+
+/** Quelle que soit la façon de fermer, la carte redevient visible. */
+function restoreCard() {
+  if (openedCard) openedCard.style.visibility = "";
+  openedCard = null;
+  closing = false;
+  $("#modal").classList.remove("is-closing");
 }
 
 /** Saut avec anticipation, étirement et écrasement à l'atterrissage. */
@@ -515,7 +536,7 @@ function splitTitle() {
 /** Les cartes s'inclinent vers le curseur, puis reviennent avec un rebond. */
 function initTilt() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const selector = ".cart";
+  const selector = ".card";
   document.addEventListener("pointermove", (e) => {
     const card = e.target.closest?.(selector);
     if (!card || !motionOK()) return;
@@ -539,11 +560,6 @@ function initJuice() {
   initTilt();
   $$(".skill").forEach((skill) => skill.addEventListener("pointerenter", () => hop(skill.querySelector(".skill__icon"), { height: 12 })));
 
-  // La mascotte (ou son emplacement) saute au survol, plus haut au clic
-  const mascot = $("#mascot");
-  mascot.addEventListener("pointerenter", () => hop(mascot, { height: 26 }));
-  mascot.addEventListener("click", (e) => { hop(mascot, { height: 50 }); burst(e.clientX, e.clientY, 16, 120); });
-
   // Particules au clic. Au clavier (detail = 0), elles partent du centre du bouton.
   document.addEventListener("click", (e) => {
     const target = e.target.closest(".btn, .chip, .lang button, .theme");
@@ -562,6 +578,7 @@ captureFrench();
 applyProfile();
 applyTheme(isDark());
 renderSkills();
+renderLogo();
 setLanguage(initialLanguage());
 $("#year").textContent = new Date().getFullYear();
 
@@ -578,7 +595,7 @@ $("#finder").addEventListener("keydown", (e) => {
 
 $("#projets").addEventListener("click", (e) => {
   const { sort, filter, reset, expand, project } = e.target.closest("button")?.dataset ?? {};
-  if (project) { insertCartridge(e.target.closest("button")); return; }
+  if (project) { openFromCard(e.target.closest("button")); return; }
   if (sort) state.sort = sort;
   else if (filter) { if (!state.filters.delete(filter)) state.filters.add(filter); }
   else if (reset !== undefined) { state.filters.clear(); state.sort = "pick"; }
@@ -589,9 +606,12 @@ $("#projets").addEventListener("click", (e) => {
 });
 
 $$(".modal").forEach((modal) => {
-  modal.querySelector(".modal__close").addEventListener("click", () => modal.close());
-  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); }); // clic hors de la fenêtre
+  const close = () => (modal.id === "modal" ? closeToCard() : modal.close());
+  modal.querySelector(".modal__close").addEventListener("click", close);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); }); // clic hors de la fenêtre
 });
+$("#modal").addEventListener("cancel", (e) => { e.preventDefault(); closeToCard(); }); // touche Échap
+$("#modal").addEventListener("close", restoreCard);
 
 $("#cv-open").addEventListener("click", (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return; // nouvel onglet : on laisse faire le navigateur
@@ -604,5 +624,23 @@ $("#cv-pages").addEventListener("click", (e) => {
 });
 
 $("#copy-email").addEventListener("click", copyEmail);
+
+// Volets de la section IA : repliés sur mobile pour raccourcir la page, toujours ouverts sur grand écran
+const smallScreen = matchMedia("(max-width: 680px)"); // même seuil que dans style.css
+function syncFolds() {
+  $$(".fold").forEach((fold) => {
+    fold.open = !smallScreen.matches;
+    fold.querySelector("summary").tabIndex = smallScreen.matches ? 0 : -1;
+  });
+}
+smallScreen.addEventListener("change", syncFolds);
+syncFolds();
+
+// Retour en haut : le bouton apparaît dès que l'accueil est sorti de l'écran
+new IntersectionObserver(([hero]) => $("#to-top").classList.toggle("is-visible", !hero.isIntersecting)).observe($(".hero"));
+$("#to-top").addEventListener("click", () => {
+  scrollTo({ top: 0 }); // défilement doux ou immédiat selon scroll-behavior (style.css)
+  $(".brand").focus({ preventScroll: true }); // le bouton va disparaître : le clavier repart du haut
+});
 
 initJuice();

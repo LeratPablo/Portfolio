@@ -2,11 +2,11 @@
    CURSEUR
    Un point suit la souris au pixel près, un rond élastique le suit et se transforme :
      - fond de page      rond, étiré par la vitesse
-     - cartouche         grand disque avec le mot « Voir »
+     - carte de projet   grand disque avec le mot « Voir »
      - page du CV        disque « + » ou « − »
      - bouton, lien      épouse la forme de l'élément
      - texte             barre fine, comme pour une sélection
-     - titre, mascotte   grand anneau
+     - titre             grand anneau
      - compétence        prend la couleur du logo
    Clic : écrasement et onde. Email copié : coche.
    Le curseur normal est conservé au tactile et si le visiteur réduit les animations.
@@ -31,11 +31,11 @@
 
   /** Forme selon l'élément survolé : la première règle qui correspond gagne. */
   const SHAPES = [
-    { on: ".btn, .chip, .lang button, .theme, .nav a, .brand, .quick-links a, .cart__links a, .modal__close, .link-button", mode: "wrap" },
-    { on: ".cart", mode: "view", size: 78 },
+    { on: ".btn, .chip, .lang button, .theme, .nav a, .brand, .quick-links a, .card__links a, .modal__close, .link-button", mode: "wrap" },
+    { on: ".card", mode: "view", size: 78 },
     { on: ".cv__page", mode: "view", size: 52, label: () => (isCVZoomed() ? "−" : "+") },
     { on: ".skill", mode: "tint", size: 64 },
-    { on: ".letter, h1, #mascot", mode: "ring", size: 84 },
+    { on: ".letter, h1", mode: "ring", size: 84 },
     { on: "p, li, dd, dt, h2, h3", mode: "text" },
   ];
 
@@ -140,8 +140,24 @@
     document.documentElement.classList.toggle("has-cursor", visible);
   }
 
+  /** Cache le curseur animé et rend celui du système, jusqu'au prochain mouvement dans la page. */
+  function release() {
+    show(false);
+    mouse.seen = mouse.down = false;
+  }
+
+  /** Vrai sur la barre de défilement de la page, d'une fiche ou du CV. */
+  function onScrollbar(e) {
+    const root = document.documentElement;
+    if (e.clientX >= root.clientWidth) return true;
+    return Boolean(e.target.matches?.(".modal, .cv__pages"))
+      && e.clientX >= e.target.getBoundingClientRect().left + e.target.clientWidth
+      && e.clientX < e.target.getBoundingClientRect().right;
+  }
+
   document.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") { show(false); mouse.seen = false; return; }
+    // Pendant qu'on tire la barre, le navigateur n'envoie plus la position : le curseur resterait figé
+    if (e.pointerType !== "mouse" || onScrollbar(e)) { release(); return; }
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     if (!mouse.seen) { // première apparition : pas de glissade depuis le coin de l'écran
@@ -169,6 +185,7 @@
 
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") return;
+    if (onScrollbar(e)) { release(); return; }
     mouse.down = true;
     ripple(e.clientX, e.clientY);
     wake();
@@ -178,7 +195,7 @@
   document.addEventListener("pointercancel", up);
   document.addEventListener("dragend", up);
 
-  document.documentElement.addEventListener("mouseleave", () => { show(false); mouse.seen = false; mouse.down = false; });
+  document.documentElement.addEventListener("mouseleave", release);
 
   // Coche quand l'email est copié
   document.addEventListener("email-copied", () => {
